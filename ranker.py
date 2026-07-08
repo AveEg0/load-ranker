@@ -1,28 +1,49 @@
 import csv
+import argparse
+
+def parse_args():
+    p = argparse.ArgumentParser(description="Rank freight loads by $/mile")
+    p.add_argument("csv_path", help="path to loads CSV")
+    p.add_argument("--equipment", default=None,
+                   choices=["van", "flatbed", "reefer", "stepdeck"], help="filter by equipment")
+    p.add_argument("--min-rpm", type=float, default=0.0)
+    p.add_argument("--top", type=int, default=10, help="top n loads")
+    args = p.parse_args()
+    if args.top <= 0:
+        p.error("--top must be greater than 0")
+    if args.min_rpm < 0:
+        p.error("--min_rpm must be greater than 0")
+    return args
+
 
 def main():
+    args = parse_args()
+    csv_path = args.csv_path
     try:
-        loads, skipped = load_and_clean("loads.csv")
+        loads, skipped = load_and_clean(csv_path)
     except FileNotFoundError:
         print("\nNo file found")
         return
     print(f"Loaded {len(loads)} loads (skipped {skipped} as invalid)")
 
     loads = add_rpm(loads)
-
-    for e in {l["equipment"] for l in loads}:
+    equipment = args.equipment
+    equipment_set = {equipment} if equipment is not None else {l["equipment"] for l in loads}
+    for e in equipment_set:
         filtered_loads = filter_by_equipment(loads, e)
-        filtered_loads = filter_min_true_rpm(filtered_loads, 2.0)
-        top = sorted(filtered_loads, key=lambda l: l["true_rpm"], reverse=True)[:3]
+        filtered_loads = filter_min_true_rpm(filtered_loads, args.min_rpm)
+        top = sorted(filtered_loads, key=lambda l: l["true_rpm"], reverse=True)[:args.top]
+        if len(top) == 0:
+            print(f"No valid loads found for {e}")
+        else:
+            print(f"\nTop {len(top)} {e} loads by $/mile:")
+            for l in top:
+                print(f"{l['load_id']} {l['origin']:<18} -> {l['dest']:<18} "
+                  f"{l['rate']:>6}$ {l['miles']:>5}mi {l['true_rpm']:.2f}$/mi")
 
-        print(f"\nTop {len(top)} {e} loads by $/mile:")
-        for l in top:
-            print(f"{l['load_id']} {l['origin']:<18} -> {l['dest']:<18} "
-              f"{l['rate']:>6}$ {l['miles']:>5}mi {l['true_rpm']:.2f}$/mi")
-
-        s = summary(filtered_loads)
-        print(f"\n{s['count']} {e} loads, avg {s['avg_rpm']}$/mi, "
-          f"total ${s['total_revenue']}\n")
+            s = summary(filtered_loads)
+            print(f"\n{s['count']} {e} loads, avg {s['avg_rpm']}$/mi, "
+              f"total ${s['total_revenue']}\n")
 
 def load_and_clean(path):
     rows = load_rows(path)
@@ -53,6 +74,7 @@ def parse_row(row):
         return None
     if load["miles"] <= 0 or load["rate"] <= 0:
         return None
+    if any(v is None or v == "" for v in load.values()): return None
     return load
 
 
@@ -75,10 +97,10 @@ def loads_from(loads, city_substring):
 
 def summary(loads):
     if not loads:
-        return {"count": 0, "avg_rpm": 0.0, "total_revenue": 0}
+        return {"count": 0, "avg_true_rpm": 0.0, "total_revenue": 0}
     return {
         "count": len(loads),
-        "avg_rpm": round(sum(l["true_rpm"] for l in loads) / len(loads), 2),
+        "avg_true_rpm": round(sum(l["true_rpm"] for l in loads) / len(loads), 2),
         "total_revenue": sum(l["rate"] for l in loads),
     }
 
