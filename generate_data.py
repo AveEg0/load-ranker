@@ -14,7 +14,7 @@ random.seed(42)  # same "random" data every run — reproducibility
 with open("loads.csv", "w", newline="") as f:
     writer = csv.writer(f)
     writer.writerow(["load_id", "origin", "dest", "equipment", "rate", "miles", "deadhead"])
-    for i in range(1, 201):
+    for i in range(1, 100_001):
         origin, _ = random.choice(CITIES)
         dest, miles = random.choice(CITIES)
         while dest == origin:

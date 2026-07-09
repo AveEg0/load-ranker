@@ -1,5 +1,6 @@
 import csv
 import argparse
+import time
 
 def parse_args():
     p = argparse.ArgumentParser(description="Rank freight loads by $/mile")
@@ -17,6 +18,7 @@ def parse_args():
 
 
 def main():
+    t0 = time.perf_counter()
     args = parse_args()
     csv_path = args.csv_path
     try:
@@ -24,8 +26,8 @@ def main():
     except FileNotFoundError:
         print("\nNo file found")
         return
+    t1 = time.perf_counter()
     print(f"Loaded {len(loads)} loads (skipped {skipped} as invalid)")
-
     loads = add_rpm(loads)
     equipment = args.equipment
     equipment_set = {equipment} if equipment is not None else {l["equipment"] for l in loads}
@@ -42,8 +44,12 @@ def main():
                   f"{l['rate']:>6}$ {l['miles']:>5}mi {l['true_rpm']:.2f}$/mi")
 
             s = summary(filtered_loads)
-            print(f"\n{s['count']} {e} loads, avg {s['avg_rpm']}$/mi, "
+            print(f"\n{s['count']} {e} loads, avg {s['avg_true_rpm']}$/mi, "
               f"total ${s['total_revenue']}\n")
+    t2 = time.perf_counter()
+    print(f"stdlib total time: {time.perf_counter() - t0:.3f}s"
+          f"\nstdlib parse time: {t1 - t0:.3f}s"
+          f"\nstdlib compute time: {t2 - t1:.3f}s")
 
 def load_and_clean(path):
     rows = load_rows(path)

@@ -1,5 +1,6 @@
 import pandas as pd
 import argparse
+import time
 
 def parse_args():
     p = argparse.ArgumentParser(description="Rank freight loads by $/mile")
@@ -16,6 +17,7 @@ def parse_args():
     return args
 
 def main():
+    t0 = time.perf_counter()
     args = parse_args()
     csv_path = args.csv_path
     try:
@@ -23,6 +25,7 @@ def main():
     except FileNotFoundError:
         print(f"\nError: {csv_path} not found")
         return
+    t1 = time.perf_counter()
     print(f"Loaded {len(loads)} loads (skipped {skipped} as invalid)")
     loads = rank(loads, args.equipment, args.min_rpm, args.top)
     if loads.empty:
@@ -33,9 +36,13 @@ def main():
         avg_true_rpm=("true_rpm", "mean"),
         total_revenue=("rate", "sum")
         ).round(2)
+    t2 = time.perf_counter()
     print(f"\nTop {len(loads)} loads by $/mile:")
     print(loads.to_string(index=False))
     print(f"\n{recap.to_string()}")
+    print(f"\npandas total time: {time.perf_counter() - t0:.3f}s"
+          f"\npandas parse time: {t1 - t0:.3f}s"
+          f"\npandas compute time: {t2 - t1:.3f}s")
 
 def load_and_clean(csv_path):
     df = pd.read_csv(csv_path)
