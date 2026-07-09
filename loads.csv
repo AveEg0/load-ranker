@@ -2,7 +2,7 @@ load_id,origin,dest,equipment,rate,miles,deadhead
 L0001,"Joliet, IL","Chicago, IL",flatbed,0,0,33
 L0002,"Joliet, IL","Houston, TX",stepdeck,,1080,9
 L0003,"Atlanta, GA","Houston, TX",flatbed,2812,1080,96
-L0004,"Houston, TX","Kansas City, MO",reefer,938,510,108
+L0004,"Houston, TX","   ",reefer,938,510,108
 L0005,"Dallas, TX","Kansas City, MO",flatbed,1061,510,32
 L0006,"Columbus, OH","Joliet, IL",van,71,45,50
 L0007,"Minneapolis, MN","Denver, CO",stepdeck,3014,1000,73

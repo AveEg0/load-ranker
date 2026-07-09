@@ -1,0 +1,68 @@
+import pandas as pd
+import argparse
+
+def parse_args():
+    p = argparse.ArgumentParser(description="Rank freight loads by $/mile")
+    p.add_argument("csv_path", help="path to loads CSV")
+    p.add_argument("--equipment", default=None,
+                   choices=["van", "flatbed", "reefer", "stepdeck"], help="filter by equipment")
+    p.add_argument("--min-rpm", type=float, default=0.0)
+    p.add_argument("--top", type=int, default=10, help="top n loads")
+    args = p.parse_args()
+    if args.top <= 0:
+        p.error("--top must be greater than 0")
+    if args.min_rpm < 0:
+        p.error("--min-rpm must be greater than 0")
+    return args
+
+def main():
+    args = parse_args()
+    csv_path = args.csv_path
+    try:
+        loads, skipped = load_and_clean(csv_path)
+    except FileNotFoundError:
+        print(f"\nError: {csv_path} not found")
+        return
+    print(f"Loaded {len(loads)} loads (skipped {skipped} as invalid)")
+
+    loads = add_rpm(loads)
+    equipment = args.equipment
+    if equipment is not None:
+        loads = loads[loads["equipment"] == equipment]
+    min_rpm = args.min_rpm
+    loads = loads[loads["true_rpm"] >= min_rpm]
+    top_n = args.top
+    loads = loads.sort_values("true_rpm", ascending=False).head(top_n)
+    if loads.empty:
+        print("No loads found")
+        return
+    recap = loads.groupby("equipment").agg(
+        count=("load_id", "count"),
+        avg_true_rpm=("true_rpm", "mean"),
+        total_revenue=("rate", "sum")
+        ).round(2)
+    print(f"\nTop {len(loads)} loads by $/mile:")
+    print(loads.to_string(index=False))
+    print(f"\n{recap.to_string()}")
+
+def load_and_clean(csv_path):
+    df = pd.read_csv(csv_path)
+    initial_count = len(df)
+    df["rate"] = pd.to_numeric(df["rate"], errors="coerce")
+    df = df.dropna(subset=["rate"])
+    required = ["origin", "dest", "equipment"]
+    df = df.dropna(subset=required)
+    df = df[(df["miles"] > 0) & df[required].apply(lambda s: s.str.strip().ne("")).all(axis=1)]
+    df["rate"] = df["rate"].astype(int)
+    skipped = initial_count - len(df)
+    return df, skipped
+
+def add_rpm(df):
+    df = df.copy()
+    df["rpm"] = (df["rate"] / df["miles"]).round(2)
+    df["true_rpm"] = (df["rate"] / (df["miles"] + df["deadhead"])).round(2)
+    return df
+
+
+if __name__ == "__main__":
+    main()
