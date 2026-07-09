@@ -24,15 +24,7 @@ def main():
         print(f"\nError: {csv_path} not found")
         return
     print(f"Loaded {len(loads)} loads (skipped {skipped} as invalid)")
-
-    loads = add_rpm(loads)
-    equipment = args.equipment
-    if equipment is not None:
-        loads = loads[loads["equipment"] == equipment]
-    min_rpm = args.min_rpm
-    loads = loads[loads["true_rpm"] >= min_rpm]
-    top_n = args.top
-    loads = loads.sort_values("true_rpm", ascending=False).head(top_n)
+    loads = rank(loads, args.equipment, args.min_rpm, args.top)
     if loads.empty:
         print("No loads found")
         return
@@ -54,6 +46,7 @@ def load_and_clean(csv_path):
     df = df.dropna(subset=required)
     df = df[(df["miles"] > 0) & df[required].apply(lambda s: s.str.strip().ne("")).all(axis=1)]
     df["rate"] = df["rate"].astype(int)
+    df = add_rpm(df)
     skipped = initial_count - len(df)
     return df, skipped
 
@@ -63,6 +56,18 @@ def add_rpm(df):
     df["true_rpm"] = (df["rate"] / (df["miles"] + df["deadhead"])).round(2)
     return df
 
+def rank(df, equipment, min_rpm, top):
+    df = df.copy()
+    if equipment is not None:
+        df = df[df["equipment"] == equipment]
+    df = df[df["true_rpm"] >= min_rpm]
+    df = df.sort_values("true_rpm", ascending=False).head(top)
+    return df
+
+def filter_by_origin(df, origin_substring):
+    df = df.copy()
+    df = df[df["origin"].str.contains(origin_substring, case=False)]
+    return df
 
 if __name__ == "__main__":
     main()
