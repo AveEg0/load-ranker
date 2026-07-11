@@ -2,6 +2,13 @@
 name = "load-ranker"
 version = "0.1.0"
 requires-python = ">=3.14"
+dependencies = [
+    "pandas",
+    "streamlit"
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
 
 [tool.ruff]
 line-length = 100
