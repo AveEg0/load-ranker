@@ -1,5 +1,6 @@
 import csv
 import random
+from pathlib import Path
 
 CITIES = [
     ("Chicago, IL", 0),
@@ -14,10 +15,12 @@ CITIES = [
     ("Minneapolis, MN", 400),
 ]
 EQUIPMENT = ["van", "flatbed", "reefer", "stepdeck"]
+DATA_DIR = Path(__file__).resolve().parent
+OUT_PATH = DATA_DIR / "loads.csv"
 
 random.seed(42)  # same data every run
 
-with open("loads.csv", "w", newline="") as f:
+with open(OUT_PATH, "w", newline="") as f:
     writer = csv.writer(f)
     writer.writerow(
         ["load_id", "origin", "dest", "equipment", "rate", "miles", "deadhead"]
