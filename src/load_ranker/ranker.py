@@ -36,5 +36,5 @@ def rank(df, equipment, min_rpm, top):
 
 def filter_by_origin(df, origin_substring):
     df = df.copy()
-    df = df[df["origin"].str.contains(origin_substring, case=False)]
+    df = df[df["origin"].str.contains(origin_substring, case=False, regex=False)]
     return df

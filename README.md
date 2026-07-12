@@ -1,9 +1,9 @@
 # CSV Load ranker
 
->The program which loads, parses and ranks CSV files
+>Load Ranker - rank freight loads by true $/mile (deadhead included)
 
 ---
-## UI
+## Streamlit UI: top-10 ranked loads
 
 ![Screenshot_load_ranker_ui_top_n.png](screenshots/screenshot_load_ranker_ui_top_n.png)
 
@@ -54,23 +54,19 @@ python -m load_ranker.cli data/loads.csv --equipment flatbed --min-rpm 2.0 --top
 ```
 
 ```
-Loaded 82771 loads (skipped 17229 as invalid)
+Loaded 91955 loads (skipped 8045 as invalid)
 
 Top 5 loads by $/mile:
 load_id          origin        dest equipment  rate  miles  deadhead  rpm  true_rpm
  L95907     Atlanta, GA  Dallas, TX   flatbed  3119    920         6 3.39      3.37
- L22542    Columbus, OH Atlanta, GA   flatbed  2434    720         6 3.38      3.35
- L80697      Denver, CO  Dallas, TX   flatbed  3117    920        11 3.39      3.35
- L49044 Kansas City, MO  Dallas, TX   flatbed  3099    920         5 3.37      3.35
  L52313      Denver, CO  Dallas, TX   flatbed  3110    920         9 3.38      3.35
+ L22542    Columbus, OH Atlanta, GA   flatbed  2434    720         6 3.38      3.35
+ L29000    Columbus, OH Houston, TX   flatbed  3658   1080        13 3.39      3.35
+ L49044 Kansas City, MO  Dallas, TX   flatbed  3099    920         5 3.37      3.35
 
            count  avg_true_rpm  total_revenue
-equipment
-flatbed        5          3.35          14879
-
-pandas total time: 0.160s
-pandas parse time: 0.146s
-pandas compute time: 0.010s
+equipment                                    
+flatbed        5          3.35          15420
 ```
 
 **Web UI:**
@@ -86,12 +82,11 @@ pytest
 ```
 
 **Issues:**
-If you're getting "running scripts is disabled" error - activate it
+If you're getting "running scripts is disabled" error -  run Set-ExecutionPolicy once, then activate, then retry.
 
 ```bash
 Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser 
 .venv\Scripts\activate        # Windows; on Linux/Mac: source .venv/bin/activate
-pip install -e ".[dev]"
 ```
 
 And try again:

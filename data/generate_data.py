@@ -3,7 +3,7 @@ import random
 from pathlib import Path
 
 CITIES = [
-    ("Chicago, IL", 0),
+    ("Chicago, IL", 10),
     ("Joliet, IL", 45),
     ("Dallas, TX", 920),
     ("Atlanta, GA", 720),

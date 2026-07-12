@@ -1,5 +1,4 @@
 import argparse
-import time
 
 from load_ranker.ranker import load_and_clean, rank
 
@@ -24,7 +23,6 @@ def parse_args():
 
 
 def main():
-    t0 = time.perf_counter()
     args = parse_args()
     csv_path = args.csv_path
     try:
@@ -32,7 +30,6 @@ def main():
     except FileNotFoundError:
         print(f"\nError: {csv_path} not found")
         return
-    t1 = time.perf_counter()
     print(f"Loaded {len(loads)} loads (skipped {skipped} as invalid)")
     loads = rank(loads, args.equipment, args.min_rpm, args.top)
     if loads.empty:
@@ -47,15 +44,9 @@ def main():
         )
         .round(2)
     )
-    t2 = time.perf_counter()
     print(f"\nTop {len(loads)} loads by $/mile:")
     print(loads.to_string(index=False))
     print(f"\n{recap.to_string()}")
-    print(
-        f"\npandas total time: {time.perf_counter() - t0:.3f}s"
-        f"\npandas parse time: {t1 - t0:.3f}s"
-        f"\npandas compute time: {t2 - t1:.3f}s"
-    )
 
 if __name__ == "__main__":
     main()
