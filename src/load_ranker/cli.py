@@ -1,7 +1,7 @@
 import argparse
 import time
 
-from ranker import load_and_clean, rank
+from load_ranker.ranker import load_and_clean, rank
 
 
 def parse_args():

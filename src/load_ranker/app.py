@@ -1,7 +1,8 @@
 from pathlib import Path
 
 import streamlit as st
-from ranker import filter_by_origin, load_and_clean, rank
+
+from load_ranker.ranker import filter_by_origin, load_and_clean, rank
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATA_PATH = PROJECT_ROOT / "data" / "loads.csv"

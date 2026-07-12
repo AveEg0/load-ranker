@@ -38,4 +38,3 @@ def filter_by_origin(df, origin_substring):
     df = df.copy()
     df = df[df["origin"].str.contains(origin_substring, case=False)]
     return df
-
